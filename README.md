@@ -161,6 +161,8 @@ If `/api/products` works on port **8080** and you never call port 8081 yourself,
 
 The dashboard is built for people who do not read logs. It uses plain words, updates every 3 seconds, and has light, dark and automatic themes.
 
+A sticky top navigation bar (**Overview, Protection, Chaos lab, Events, Shop**) stays visible while you scroll. Click a name to jump to that section; the section you are in is highlighted.
+
 | Section | What it shows |
 |---|---|
 | **Headline** | One sentence: "All services healthy" or "Breaker is open, shoppers see Top Sellers" |
