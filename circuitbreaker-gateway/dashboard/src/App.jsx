@@ -106,9 +106,35 @@ function NavBar() {
   const go = (e, id) => { e.preventDefault(); const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
   return (
       <nav className="nav" aria-label="Sections">
-        {SECTIONS.map(([id, label]) => <a key={id} href={'#' + id} className={active === id ? 'on' : ''} onClick={(e) => go(e, id)}>{label}</a>)}
+        {SECTIONS.map(([id, label]) => <a key={id} href={'#' + id} className={active === id ? 'on' : ''} aria-current={active === id ? 'true' : undefined} onClick={(e) => go(e, id)}>{label}</a>)}
       </nav>
   )
+}
+
+
+const THEMES = [
+  ['auto', 'Auto', <><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></>],
+  ['light', 'Light', <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>],
+  ['dark', 'Dark', <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" />],
+]
+function ThemeSwitch({ theme, setTheme }) {
+  return (
+      <div className="theme-switch" role="group" aria-label="Colour theme">
+        {THEMES.map(([key, label, icon]) => (
+            <button key={key} type="button" className={theme === key ? 'on' : ''} aria-pressed={theme === key} aria-label={label + ' theme'} title={label + ' theme'} onClick={() => setTheme(key)}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
+            </button>
+        ))}
+      </div>
+  )
+}
+
+function UpdatedAgo({ at }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t) }, [])
+  if (!at) return <span className="chip muted">Waiting for data</span>
+  const sec = Math.max(0, Math.round((now - at) / 1000))
+  return <span className="chip muted" title="The dashboard refreshes every 3 seconds">Updated {sec < 2 ? 'just now' : sec + ' s ago'}</span>
 }
 
 export default function App() {
@@ -131,6 +157,7 @@ export default function App() {
   const [bulkTest, setBulkTest] = useState(null)
   const [protection, setProtection] = useState(null)
   const [events, setEvents] = useState([])
+  const [lastTick, setLastTick] = useState(0)
 
   const seq = useRef(0)
   const haveCatalog = useRef(false)
@@ -145,7 +172,6 @@ export default function App() {
     else root.removeAttribute('data-theme')
     try { localStorage.setItem('cb-theme', theme) } catch { /* ignore */ }
   }, [theme])
-  const nextTheme = () => setTheme((t) => (t === 'auto' ? 'light' : t === 'light' ? 'dark' : 'auto'))
 
   // ---- request log ---------------------------------------------
   const record = useCallback((id, r) => {
@@ -204,6 +230,7 @@ export default function App() {
         h[s.key] = { up: r.ok && (!r.data || !r.data.status || r.data.status === 'UP'), ms: r.ms }
       })
       setHealth(h)
+      setLastTick(Date.now())
       setBreakers(br.ok && Array.isArray(br.data) ? br.data : null)
       setProtection(pr.ok && pr.data && typeof pr.data === 'object' ? pr.data : null)
       if (cz.ok && cz.data && cz.data.mode) setChaos(cz.data.mode)
@@ -363,6 +390,8 @@ export default function App() {
     OPEN: { word: 'Open', tone: 'bad', note: 'Requests are stopped. Backup answer used.' },
   }[breakerState] || { word: breakerState, tone: 'idle', note: '' }
 
+  useEffect(() => { document.title = headline + ' | CircuitBreaker' }, [headline])
+
   return (
       <div className="app">
         <header className="top">
@@ -378,9 +407,8 @@ export default function App() {
             <span className={'chip ' + (gatewayUp ? 'good' : 'bad')}>
               <i className="dot" />{gatewayUp ? 'Gateway online' : 'Gateway offline'}
             </span>
-              <button className="chip btn-chip" onClick={nextTheme} title="Change theme">
-                Theme: {theme === 'auto' ? 'Auto' : theme === 'light' ? 'Light' : 'Dark'}
-              </button>
+              <UpdatedAgo at={lastTick} />
+              <ThemeSwitch theme={theme} setTheme={setTheme} />
             </div>
           </div>
         </header>
