@@ -10,6 +10,8 @@ import {
   RefreshCw,
   AlertTriangle,
   Menu,
+  Moon,
+  Sun,
   X,
   Server
 } from 'lucide-react'
@@ -109,6 +111,9 @@ const menuItems = [
 function App() {
   const [page, setPage] = useState('dashboard')
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [theme, setTheme] = useState(() => (
+    localStorage.getItem('circuitbreaker-theme') === 'dark' ? 'dark' : 'light'
+  ))
 
 const [products, setProducts] = useState([])
 const [recommendations, setRecommendations] = useState([])
@@ -569,6 +574,23 @@ async function saveStock(productId, stock) {
   const pageTitle =
     menuItems.find(item => item.id === page)?.label || 'Dashboard'
 
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('circuitbreaker-theme', theme)
+
+    const themeColor = document.querySelector('meta[name="theme-color"]')
+    if (themeColor) {
+      themeColor.setAttribute(
+        'content',
+        theme === 'dark' ? '#111827' : '#f5f7fb'
+      )
+    }
+  }, [theme])
+
+  useEffect(() => {
+    document.title = `${pageTitle} | CircuitBreaker`
+  }, [pageTitle])
+
   return (
     <div className="app-layout">
       {sidebarOpen && (
@@ -643,17 +665,31 @@ async function saveStock(productId, stock) {
             <h1>{pageTitle}</h1>
           </div>
 
-          <button
-            className="refresh-button"
-            onClick={() => {
-              loadDashboard()
-              checkAllHealth()
-            }}
-            disabled={loading}
-          >
-            <RefreshCw size={17} />
-            <span>Refresh</span>
-          </button>
+          <div className="topbar-actions">
+            <button
+              className="theme-toggle"
+              onClick={() => setTheme(current => (
+                current === 'light' ? 'dark' : 'light'
+              ))}
+              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+              title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+            >
+              {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
+              <span>{theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
+            </button>
+
+            <button
+              className="refresh-button"
+              onClick={() => {
+                loadDashboard()
+                checkAllHealth()
+              }}
+              disabled={loading}
+            >
+              <RefreshCw size={17} />
+              <span>Refresh</span>
+            </button>
+          </div>
         </header>
 
         {message && (

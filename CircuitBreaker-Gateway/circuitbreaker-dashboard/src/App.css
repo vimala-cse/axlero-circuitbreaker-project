@@ -1519,3 +1519,139 @@ footer {
     text-align: left;
   }
 }
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 13px;
+  color: #434b60;
+  background: white;
+  border: 1px solid #e7eaf2;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.theme-toggle:hover {
+  border-color: #d5d3ff;
+  color: var(--accent);
+}
+
+:root[data-theme="dark"] .app-layout {
+  background:
+    radial-gradient(ellipse at 82% 0%, rgba(97, 87, 232, 0.1), transparent 34%),
+    var(--canvas);
+}
+
+:root[data-theme="dark"] .main-content,
+:root[data-theme="dark"] .topbar h1,
+:root[data-theme="dark"] .stat-card h2,
+:root[data-theme="dark"] .health-card h3,
+:root[data-theme="dark"] .content-card h3,
+:root[data-theme="dark"] .product-info h3,
+:root[data-theme="dark"] .recommendation-card h3,
+:root[data-theme="dark"] .inventory-panel label,
+:root[data-theme="dark"] .product-form h3,
+:root[data-theme="dark"] .product-form-field label,
+:root[data-theme="dark"] .breaker-state-card h2 {
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .stat-card,
+:root[data-theme="dark"] .health-card,
+:root[data-theme="dark"] .content-card,
+:root[data-theme="dark"] .product-card,
+:root[data-theme="dark"] .empty-state,
+:root[data-theme="dark"] .product-form,
+:root[data-theme="dark"] .breaker-state-card {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .refresh-button,
+:root[data-theme="dark"] .theme-toggle,
+:root[data-theme="dark"] .inventory-panel select,
+:root[data-theme="dark"] .product-form-field input,
+:root[data-theme="dark"] .product-form-field select {
+  color: var(--ink);
+  background: #1e293b;
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .breadcrumb,
+:root[data-theme="dark"] .stat-card p,
+:root[data-theme="dark"] .health-card p,
+:root[data-theme="dark"] .content-card p,
+:root[data-theme="dark"] .product-info p,
+:root[data-theme="dark"] .recommendation-card p,
+:root[data-theme="dark"] .recommendation-card span,
+:root[data-theme="dark"] .product-form-field label,
+:root[data-theme="dark"] footer,
+:root[data-theme="dark"] .muted,
+:root[data-theme="dark"] .breaker-state-card p {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .inventory-result {
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .inventory-result pre {
+  color: var(--ink);
+  background: #0f172a;
+}
+
+:root[data-theme="dark"] .recommendation-card {
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .circuit-banner {
+  color: #c5c1ff;
+  background: #29245f;
+  border-color: #5145cd;
+}
+
+:root[data-theme="dark"] .circuit-banner h2 {
+  color: #e5e7eb;
+}
+
+:root[data-theme="dark"] .circuit-banner p {
+  color: #c4c0e8;
+}
+
+:root[data-theme="dark"] .observability-card select {
+  color: var(--ink);
+  background: #0f172a;
+  border-color: var(--line);
+}
+
+@media (max-width: 700px) {
+  .topbar-actions {
+    gap: 7px;
+  }
+
+  .theme-toggle {
+    min-height: 40px;
+    padding: 10px;
+  }
+
+  .theme-toggle span {
+    display: none;
+  }
+
+  .refresh-button {
+    margin-left: 0;
+  }
+}

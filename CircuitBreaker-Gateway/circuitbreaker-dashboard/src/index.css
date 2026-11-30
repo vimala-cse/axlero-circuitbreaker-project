@@ -21,6 +21,23 @@
   --accent: #6157e8;
   --accent-dark: #4a40c8;
   --teal: #24c7ae;
+  --text-primary: var(--ink);
+  --text-secondary: var(--muted);
+  --card-bg: var(--surface);
+  --border-color: var(--line);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e5e7eb;
+  --muted: #9ca3af;
+  --line: #334155;
+  --surface: #1e293b;
+  --canvas: #0f172a;
+  --text-primary: #e5e7eb;
+  --text-secondary: #9ca3af;
+  --card-bg: #1e293b;
+  --border-color: #334155;
 }
 
 body {

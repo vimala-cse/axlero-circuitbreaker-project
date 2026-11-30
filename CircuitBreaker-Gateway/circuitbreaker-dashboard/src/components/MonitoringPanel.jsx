@@ -323,14 +323,23 @@ export default function MonitoringPanel() {
         )}
       </article>
 
-      <p className="monitor-last-updated">
-        {lastUpdated
-          ? `Last updated: ${lastUpdated.toLocaleTimeString()}`
-          : loading
-            ? 'Loading monitoring data...'
-            : 'No monitoring data available'}
-        {' · '}Automatic refresh every 5 seconds
-      </p>
+      <div className="monitor-update-status">
+        <span className="monitor-last-updated" aria-live="polite">
+          <RefreshCw size={13} />
+          {lastUpdated ? (
+            <time dateTime={lastUpdated.toISOString()}>
+              Last updated {lastUpdated.toLocaleTimeString()}
+            </time>
+          ) : loading ? (
+            'Loading monitoring data...'
+          ) : (
+            'No monitoring data available'
+          )}
+        </span>
+        <span className="monitor-refresh-note">
+          Automatic refresh every 5 seconds
+        </span>
+      </div>
     </section>
   )
 }

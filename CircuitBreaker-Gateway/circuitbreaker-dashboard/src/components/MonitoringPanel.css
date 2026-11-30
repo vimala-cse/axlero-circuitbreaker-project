@@ -286,9 +286,73 @@
 }
 
 .monitor-last-updated {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  color: #5145cd;
+  background: #f0efff;
+  border: 1px solid #e3e0ff;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.monitor-update-status {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.monitor-refresh-note {
   color: #929bad;
   font-size: 10px;
-  text-align: right;
+}
+
+:root[data-theme="dark"] .monitoring-panel,
+:root[data-theme="dark"] .monitor-metric-card h3,
+:root[data-theme="dark"] .monitor-card-heading h3,
+:root[data-theme="dark"] .monitor-detail-row strong,
+:root[data-theme="dark"] .monitor-runtime-number {
+  color: #e5e7eb;
+}
+
+:root[data-theme="dark"] .monitor-metric-card,
+:root[data-theme="dark"] .monitor-card {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+:root[data-theme="dark"] .monitor-service {
+  background: #0f172a;
+  border-color: #334155;
+  color: #e5e7eb;
+}
+
+:root[data-theme="dark"] .monitor-detail-row {
+  border-color: #334155;
+}
+
+:root[data-theme="dark"] .monitor-chart-track,
+:root[data-theme="dark"] .monitor-memory-bar {
+  background: #334155;
+}
+
+:root[data-theme="dark"] .monitor-last-updated {
+  color: #c5c1ff;
+  background: #29245f;
+  border-color: #5145cd;
+}
+
+:root[data-theme="dark"] .monitor-refresh-note,
+:root[data-theme="dark"] .monitor-chart-description,
+:root[data-theme="dark"] .monitor-empty,
+:root[data-theme="dark"] .monitor-detail-row span {
+  color: #9ca3af;
 }
 
 .monitor-error {
