@@ -215,7 +215,7 @@ function renderTrafficChart(range = '1h') {
   const rangeLabel = range === '1h' ? 'the last hour' : `the last ${range === '6h' ? '6' : '24'} hours`;
   const chart = document.querySelector('#traffic-chart');
   chart.setAttribute('aria-label', `Requests and errors over ${rangeLabel}`);
-  chart.innerHTML = `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="traffic-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4bd5bf" /><stop offset="1" stop-color="#4bd5bf" stop-opacity="0" /></linearGradient></defs>${grid}<path class="chart-area" fill="url(#traffic-fill)" d="${req} L${width},${height} L0,${height} Z"/><path class="chart-line requests" pathLength="100" d="${req}"/><path class="chart-line errors" pathLength="100" d="${err}"/></svg>`;
+  chart.innerHTML = `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="traffic-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4bd5bf" /><stop offset="1" stop-color="#4bd5bf" stop-opacity="0" /></linearGradient></defs>${grid}<path class="chart-area" fill="url(#traffic-fill)" d="${req} L${width},${height} L0,${height} Z"/><path class="chart-line requests" pathLength="100" d="${req}"/><path class="chart-line errors" pathLength="100" d="${err}"/></svg><div class="chart-tooltip" id="chart-tooltip" hidden></div>`;
   document.querySelector('#chart-total').textContent = number(total);
   document.querySelector('.chart-error').innerHTML = `<i></i> ${errorRate} error rate`;
 }
@@ -388,6 +388,25 @@ document.querySelector('#traffic-range').addEventListener('change', (event) => {
       ? ['04:00', '05:00', '06:00', '07:00', '08:00', '09:00', '10:00']
       : ['09:00', '09:10', '09:20', '09:30', '09:40', '09:50', '10:00'];
   document.querySelector('.chart-axis').innerHTML = labels.map((label) => `<span>${label}</span>`).join('');
+});
+
+const trafficChart = document.querySelector('#traffic-chart');
+trafficChart.addEventListener('pointermove', (event) => {
+  if (event.pointerType === 'touch') return;
+  const bounds = trafficChart.getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+  const series = trafficSeries[selectedTrafficRange];
+  const index = Math.round(ratio * (series.requests.length - 1));
+  const axisIndex = Math.round(ratio * (document.querySelector('.chart-axis').children.length - 1));
+  const time = document.querySelector('.chart-axis').children[axisIndex]?.textContent ?? '';
+  const tooltip = document.querySelector('#chart-tooltip');
+  tooltip.textContent = `${time} · Request trend ${series.requests[index]} · Error trend ${series.errors[index]}`;
+  tooltip.style.left = `${Math.max(88, Math.min(bounds.width - 88, ratio * bounds.width))}px`;
+  tooltip.style.top = `${Math.max(8, event.clientY - bounds.top)}px`;
+  tooltip.hidden = false;
+});
+trafficChart.addEventListener('pointerleave', () => {
+  document.querySelector('#chart-tooltip').hidden = true;
 });
 
 document.querySelector('#reset-breaker').addEventListener('click', () => {
