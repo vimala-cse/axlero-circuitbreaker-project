@@ -131,6 +131,17 @@ function getVisibleServices() {
 
 function renderServices() {
   const filteredServices = getVisibleServices();
+  const filterCounts = {
+    all: services.length,
+    healthy: services.filter((service) => service.status === 'healthy').length,
+    degraded: services.filter((service) => service.status === 'degraded').length,
+    open: services.filter((service) => service.breaker === 'OPEN').length,
+    'half-open': services.filter((service) => service.breaker === 'HALF-OPEN').length,
+  };
+  const filterLabels = { all: 'All statuses', healthy: 'Healthy', degraded: 'Degraded', open: 'Circuit open', 'half-open': 'Half-open probe' };
+  Object.entries(filterCounts).forEach(([value, count]) => {
+    document.querySelector(`#service-filter option[value="${value}"]`).textContent = `${filterLabels[value]} (${count})`;
+  });
   serviceRows.innerHTML = filteredServices.map((service) => {
     const healthLabel = service.status === 'degraded' ? 'Degraded' : 'Healthy';
     const breakerClass = service.breaker === 'OPEN' ? 'open' : service.breaker === 'HALF-OPEN' ? 'half' : '';
