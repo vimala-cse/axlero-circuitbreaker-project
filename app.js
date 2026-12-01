@@ -345,6 +345,12 @@ const helpDialog = document.querySelector('#help-dialog');
 document.querySelector('#help-button').addEventListener('click', () => helpDialog.showModal());
 helpDialog.querySelector('[data-close-dialog]').addEventListener('click', () => helpDialog.close());
 
+document.querySelectorAll('dialog').forEach((dialog) => {
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+});
+
 document.querySelector('#refresh-services').addEventListener('click', (event) => {
   const button = event.currentTarget;
   button.classList.remove('spinning');
