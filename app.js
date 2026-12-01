@@ -22,6 +22,15 @@ let toastTimer;
 let serviceSort = { field: null, direction: 1 };
 let lastRefreshedAt = Date.now();
 let selectedServiceId = '';
+let unreadEventCount = events.length;
+
+function updateNotificationBadge() {
+  const badge = document.querySelector('#notification-count');
+  const button = document.querySelector('#notifications-button');
+  badge.textContent = unreadEventCount;
+  badge.hidden = unreadEventCount === 0;
+  button.setAttribute('aria-label', unreadEventCount ? `Open notifications, ${unreadEventCount} unread` : 'Open notifications');
+}
 
 function saveDashboardPreferences() {
   try {
@@ -251,6 +260,7 @@ syncSortButtons();
 renderServices();
 renderTrafficChart();
 renderEvents();
+updateNotificationBadge();
 
 document.querySelector('#event-filter').addEventListener('change', () => {
   renderEvents();
@@ -327,7 +337,8 @@ document.querySelector('#notifications-button').addEventListener('click', () => 
 });
 notificationsDialog.querySelector('[data-close-dialog]').addEventListener('click', () => notificationsDialog.close());
 document.querySelector('#mark-notifications-read').addEventListener('click', () => {
-  document.querySelector('.notification-dot').hidden = true;
+  unreadEventCount = 0;
+  updateNotificationBadge();
   notificationsDialog.close();
 });
 const helpDialog = document.querySelector('#help-dialog');
@@ -398,7 +409,8 @@ document.querySelector('#reset-breaker').addEventListener('click', () => {
   document.querySelector('#reset-breaker').textContent = '✓  Probe in progress';
   document.querySelector('#reset-breaker').disabled = true;
   events.unshift({ icon: '↻', tone: 'success', title: 'Circuit breaker manually reset', target: 'Recommendation Engine', detail: 'State changed to half-open · waiting for a health probe', time: 'just now' });
-  document.querySelector('.notification-dot').hidden = false;
+  unreadEventCount += 1;
+  updateNotificationBadge();
   renderEvents();
   document.querySelector('#nav-event-count').textContent = events.length;
   showToast('Recommendation Engine is half-open');
@@ -415,9 +427,10 @@ document.querySelector('#reset-breaker').addEventListener('click', () => {
     document.querySelector('#failed-calls').textContent = '0';
     document.querySelector('#reset-breaker').textContent = '✓  Breaker recovered';
     events.unshift({ icon: '✓', tone: 'success', title: 'Circuit breaker closed', target: 'Recommendation Engine', detail: 'Health probe passed · normal traffic resumed', time: 'just now' });
+    unreadEventCount += 1;
     renderEvents();
     document.querySelector('#nav-event-count').textContent = events.length;
-    document.querySelector('.notification-dot').hidden = false;
+    updateNotificationBadge();
     showToast('Recommendation Engine recovered');
   }, 2200);
 });

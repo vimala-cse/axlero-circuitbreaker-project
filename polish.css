@@ -744,6 +744,9 @@ body {
 .row-menu { border: 1px solid transparent; transition: border-color .16s ease, background .16s ease, color .16s ease; }
 .row-menu:hover { border-color: #40546b; }
 .table-footer { padding: 0 2px; }
+.notification-button { overflow: visible; }
+.notification-count { position: absolute; top: -6px; right: -6px; display: grid; min-width: 17px; height: 17px; padding: 0 4px; place-items: center; border: 2px solid #0c121b; border-radius: 999px; color: #fff5e8; background: #c35c53; font: 8px var(--mono); line-height: 1; }
+.notification-count[hidden] { display: none; }
 
 @media (max-width: 840px) {
   .health-strip { grid-template-columns: 38px minmax(0, 1fr) auto; }
