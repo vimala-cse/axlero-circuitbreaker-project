@@ -397,21 +397,41 @@ document.querySelector('#traffic-range').addEventListener('change', (event) => {
 });
 
 const trafficChart = document.querySelector('#traffic-chart');
+let selectedTrafficIndex = 0;
+
+function showTrafficSample(index, ratio, y) {
+  const bounds = trafficChart.getBoundingClientRect();
+  const series = trafficSeries[selectedTrafficRange];
+  selectedTrafficIndex = Math.max(0, Math.min(series.requests.length - 1, index));
+  const axisIndex = Math.round(ratio * (document.querySelector('.chart-axis').children.length - 1));
+  const time = document.querySelector('.chart-axis').children[axisIndex]?.textContent ?? '';
+  const tooltip = document.querySelector('#chart-tooltip');
+  tooltip.textContent = `${time} · Request trend ${series.requests[selectedTrafficIndex]} · Error trend ${series.errors[selectedTrafficIndex]}`;
+  tooltip.style.left = `${Math.max(88, Math.min(bounds.width - 88, ratio * bounds.width))}px`;
+  tooltip.style.top = `${Math.max(8, y)}px`;
+  tooltip.hidden = false;
+}
+
 trafficChart.addEventListener('pointermove', (event) => {
   if (event.pointerType === 'touch') return;
   const bounds = trafficChart.getBoundingClientRect();
   const ratio = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
-  const series = trafficSeries[selectedTrafficRange];
-  const index = Math.round(ratio * (series.requests.length - 1));
-  const axisIndex = Math.round(ratio * (document.querySelector('.chart-axis').children.length - 1));
-  const time = document.querySelector('.chart-axis').children[axisIndex]?.textContent ?? '';
-  const tooltip = document.querySelector('#chart-tooltip');
-  tooltip.textContent = `${time} · Request trend ${series.requests[index]} · Error trend ${series.errors[index]}`;
-  tooltip.style.left = `${Math.max(88, Math.min(bounds.width - 88, ratio * bounds.width))}px`;
-  tooltip.style.top = `${Math.max(8, event.clientY - bounds.top)}px`;
-  tooltip.hidden = false;
+  showTrafficSample(Math.round(ratio * (trafficSeries[selectedTrafficRange].requests.length - 1)), ratio, event.clientY - bounds.top);
 });
 trafficChart.addEventListener('pointerleave', () => {
+  document.querySelector('#chart-tooltip').hidden = true;
+});
+trafficChart.addEventListener('keydown', (event) => {
+  const series = trafficSeries[selectedTrafficRange];
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+  event.preventDefault();
+  if (event.key === 'Home') selectedTrafficIndex = 0;
+  else if (event.key === 'End') selectedTrafficIndex = series.requests.length - 1;
+  else selectedTrafficIndex = Math.max(0, Math.min(series.requests.length - 1, selectedTrafficIndex + (event.key === 'ArrowRight' ? 1 : -1)));
+  const ratio = selectedTrafficIndex / (series.requests.length - 1);
+  showTrafficSample(selectedTrafficIndex, ratio, trafficChart.clientHeight * .4);
+});
+trafficChart.addEventListener('blur', () => {
   document.querySelector('#chart-tooltip').hidden = true;
 });
 
